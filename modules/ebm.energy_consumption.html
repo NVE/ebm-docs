@@ -174,7 +174,36 @@
 <dl class="py function">
 <dt class="sig sig-object py" id="ebm.energy_consumption.calibrate_heating_systems">
 <span class="sig-name descname"><span class="pre">calibrate_heating_systems</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">df</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">DataFrame</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">factor</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">DataFrame</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">multiply</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">DataFrame</span></span></span><a class="reference internal" href="../_modules/ebm/energy_consumption.html#calibrate_heating_systems"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#ebm.energy_consumption.calibrate_heating_systems" title="Link to this definition"></a></dt>
-<dd></dd></dl>
+<dd><p>Calibrate heating-system shares using transfer factors.</p>
+<p>Each calibration row adjusts the share for the <code class="docutils literal notranslate"><span class="pre">to</span></code> heating system
+according to <code class="docutils literal notranslate"><span class="pre">factor</span></code> and applies the corresponding change to the
+<code class="docutils literal notranslate"><span class="pre">from</span></code> heating system. The function will not allow the total share for
+a heating system to exceed its original share. Heating Systems without a
+matching calibration are kept as is.</p>
+<section id="id2">
+<h2>Parameters<a class="headerlink" href="#id2" title="Link to this heading"></a></h2>
+<dl class="simple">
+<dt>df<span class="classifier">pandas.DataFrame</span></dt><dd><p>Heating-system shares. Must contain <code class="docutils literal notranslate"><span class="pre">building_category</span></code>,
+<code class="docutils literal notranslate"><span class="pre">building_code</span></code>, <code class="docutils literal notranslate"><span class="pre">year</span></code>, <code class="docutils literal notranslate"><span class="pre">heating_systems</span></code>, and
+<code class="docutils literal notranslate"><span class="pre">heating_system_share</span></code> columns.</p>
+</dd>
+<dt>factor<span class="classifier">pandas.DataFrame</span></dt><dd><p>Calibration rules. Must contain <code class="docutils literal notranslate"><span class="pre">building_category</span></code>, <code class="docutils literal notranslate"><span class="pre">to</span></code>,
+<code class="docutils literal notranslate"><span class="pre">from</span></code>, and <code class="docutils literal notranslate"><span class="pre">factor</span></code> columns. <code class="docutils literal notranslate"><span class="pre">to</span></code> and <code class="docutils literal notranslate"><span class="pre">from</span></code> identify the
+receiving and donating heating systems, respectively.</p>
+</dd>
+<dt>multiply<span class="classifier">bool, default=False</span></dt><dd><p>Whether to scale calibration factors by 100 before applying them.</p>
+</dd>
+</dl>
+</section>
+<section id="id3">
+<h2>Returns<a class="headerlink" href="#id3" title="Link to this heading"></a></h2>
+<dl class="simple">
+<dt>pandas.DataFrame</dt><dd><p>The calibrated heating-system shares, including the original share
+and the calculated additions, subtractions, and total change.</p>
+</dd>
+</dl>
+</section>
+</dd></dl>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="ebm.energy_consumption.calibrate_heating_systems_adder">
