@@ -602,10 +602,16 @@
 <div class="viewcode-block" id="DatabaseManager.get_heating_systems_shares_start_year">
 <a class="viewcode-back" href="../../../modules/ebm.model.database_manager.html#ebm.model.database_manager.DatabaseManager.get_heating_systems_shares_start_year">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">get_heating_systems_shares_start_year</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="n">logger</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span><span class="s1">'get_heating_systems_shares_start_year is deprecated. Use get_heating_system_initial_shares instead.'</span><span class="p">)</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">get_heating_system_initial_shares</span><span class="p">()</span></div>
+
+
+<div class="viewcode-block" id="DatabaseManager.get_heating_system_initial_shares">
+<a class="viewcode-back" href="../../../modules/ebm.model.database_manager.html#ebm.model.database_manager.DatabaseManager.get_heating_system_initial_shares">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">get_heating_system_initial_shares</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
         <span class="n">df</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">file_handler</span><span class="o">.</span><span class="n">get_heating_systems_shares_start_year</span><span class="p">()</span>
         <span class="n">heating_systems_factor</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">get_calibrate_heating_systems</span><span class="p">()</span>
         <span class="n">calibrated</span> <span class="o">=</span> <span class="n">calibrate_heating_systems</span><span class="p">(</span><span class="n">df</span><span class="p">,</span> <span class="n">heating_systems_factor</span><span class="p">)</span>
-
         <span class="k">return</span> <span class="n">calibrated</span></div>
 
 

@@ -99,7 +99,8 @@
            <div itemprop="articleBody">
              
   <h1>Source code for ebm.model.heat_pump</h1><div class="highlight"><pre>
-<span></span><span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+<span></span><span class="kn">from</span><span class="w"> </span><span class="nn">loguru</span><span class="w"> </span><span class="kn">import</span> <span class="n">logger</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">ebm.energy_consumption</span><span class="w"> </span><span class="kn">import</span> <span class="n">HEAT_PUMP</span><span class="p">,</span> <span class="n">HP_ENERGY_SOURCE</span>
 
@@ -107,6 +108,27 @@
 <div class="viewcode-block" id="air_source_heat_pump">
 <a class="viewcode-back" href="../../../modules/ebm.model.heat_pump.html#ebm.model.heat_pump.air_source_heat_pump">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">air_source_heat_pump</span><span class="p">(</span><span class="n">heating_systems_parameters</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Prepare space-heating parameters for air-to-air heat pumps.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    heating_systems_parameters : pandas.DataFrame</span>
+<span class="sd">        Heating-system parameters with ``heating_system``, ``load_share``,</span>
+<span class="sd">        and ``heating_system_share`` columns. The input is not modified.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    pandas.DataFrame</span>
+<span class="sd">        Rows with ``heating_system`` equal to ``"HP"``, labeled with</span>
+<span class="sd">        ``purpose`` as ``"heating_rv"`` and ``hp_source`` as</span>
+<span class="sd">        ``"Heat pump air-air"``. ``pump_factor`` is the product of</span>
+<span class="sd">        ``load_share`` and ``heating_system_share``.</span>
+
+<span class="sd">    Notes</span>
+<span class="sd">    -----</span>
+<span class="sd">    This function reimplements the air-source heat-pump handling in</span>
+<span class="sd">    :meth:`ebm.energy_consumption.EnergyConsumption.adjust_heat_pump`.</span>
+<span class="sd">    """</span>
     <span class="n">df</span> <span class="o">=</span> <span class="n">heating_systems_parameters</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
     <span class="n">el_slice</span> <span class="o">=</span> <span class="n">df</span><span class="p">[</span><span class="n">df</span><span class="p">[</span><span class="s1">'heating_system'</span><span class="p">]</span> <span class="o">==</span> <span class="s1">'HP'</span><span class="p">]</span><span class="o">.</span><span class="n">index</span>
     <span class="n">df</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">el_slice</span><span class="p">,</span> <span class="s1">'pump_factor'</span><span class="p">]</span> <span class="o">=</span> <span class="n">df</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">el_slice</span><span class="p">,</span> <span class="s1">'load_share'</span><span class="p">]</span> <span class="o">*</span> <span class="n">df</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">el_slice</span><span class="p">,</span> <span class="s1">'heating_system_share'</span><span class="p">]</span>
@@ -116,17 +138,46 @@
     <span class="k">return</span>  <span class="n">df</span><span class="o">.</span><span class="n">query</span><span class="p">(</span><span class="s1">'heating_system=="HP"'</span><span class="p">)</span></div>
 
 
-
 <div class="viewcode-block" id="district_heating_heat_pump">
 <a class="viewcode-back" href="../../../modules/ebm.model.heat_pump.html#ebm.model.heat_pump.district_heating_heat_pump">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">district_heating_heat_pump</span><span class="p">(</span><span class="n">heating_systems_parameters</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">):</span>
+    <span class="n">logger</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span><span class="s1">'district_heating_heat_pump is deprecated. Use water_source_heat_pump instead.'</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">water_source_heat_pump</span><span class="p">(</span><span class="n">heating_systems_parameters</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="water_source_heat_pump">
+<a class="viewcode-back" href="../../../modules/ebm.model.heat_pump.html#ebm.model.heat_pump.water_source_heat_pump">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">water_source_heat_pump</span><span class="p">(</span><span class="n">heating_systems_parameters</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Prepare space-heating and hot-water parameters for central heat pumps.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    heating_systems_parameters : pandas.DataFrame</span>
+<span class="sd">        Heating-system parameters with ``heating_system``, ``load_share``,</span>
+<span class="sd">        and ``heating_system_share`` columns. The input is not modified.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    pandas.DataFrame</span>
+<span class="sd">        Rows with ``heating_system`` equal to ``"HP Central heating"``,</span>
+<span class="sd">        expanded to one row per ``purpose`` (``"heating_rv"`` and</span>
+<span class="sd">        ``"heating_dhw"``). ``hp_source`` is ``"Heat pump central heating"``.</span>
+<span class="sd">        For space heating, ``pump_factor`` is the product of ``load_share``</span>
+<span class="sd">        and ``heating_system_share``. For domestic hot water, it is</span>
+<span class="sd">        ``heating_system_share`` alone.</span>
+
+<span class="sd">    Notes</span>
+<span class="sd">    -----</span>
+<span class="sd">    This function reimplements the water-source heat-pump handling in</span>
+<span class="sd">    :meth:`ebm.energy_consumption.EnergyConsumption.adjust_heat_pump`.</span>
+<span class="sd">    """</span>
     <span class="n">df</span> <span class="o">=</span> <span class="n">heating_systems_parameters</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
     <span class="n">vann_slice</span> <span class="o">=</span> <span class="n">df</span><span class="p">[</span><span class="n">df</span><span class="p">[</span><span class="s1">'heating_system'</span><span class="p">]</span> <span class="o">==</span> <span class="s1">'HP Central heating'</span><span class="p">]</span><span class="o">.</span><span class="n">index</span>
     <span class="n">df</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">vann_slice</span><span class="p">,</span> <span class="s1">'pump_factor'</span><span class="p">]</span> <span class="o">=</span> <span class="n">df</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">vann_slice</span><span class="p">,</span> <span class="s1">'load_share'</span><span class="p">]</span> <span class="o">*</span> <span class="n">df</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">vann_slice</span><span class="p">,</span> <span class="s1">'heating_system_share'</span><span class="p">]</span>
     <span class="n">df</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">vann_slice</span><span class="p">,</span> <span class="n">HP_ENERGY_SOURCE</span><span class="p">]</span> <span class="o">=</span> <span class="s1">'Heat pump central heating'</span>
     <span class="n">df</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">vann_slice</span><span class="p">,</span> <span class="s1">'purpose'</span><span class="p">]</span> <span class="o">=</span> <span class="s1">'heating_rv,heating_dhw'</span>
     <span class="n">df</span> <span class="o">=</span> <span class="n">df</span><span class="o">.</span><span class="n">assign</span><span class="p">(</span><span class="o">**</span><span class="p">{</span><span class="s1">'purpose'</span><span class="p">:</span> <span class="n">df</span><span class="p">[</span><span class="s1">'purpose'</span><span class="p">]</span><span class="o">.</span><span class="n">str</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s1">','</span><span class="p">)})</span><span class="o">.</span><span class="n">explode</span><span class="p">(</span><span class="s1">'purpose'</span><span class="p">)</span>
-
+    <span class="n">df</span> <span class="o">=</span> <span class="n">df</span><span class="o">.</span><span class="n">assign</span><span class="p">(</span><span class="n">pump_factor</span><span class="o">=</span><span class="n">df</span><span class="o">.</span><span class="n">loc</span><span class="p">[:,</span> <span class="s1">'heating_system_share'</span><span class="p">]</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">df</span><span class="p">[</span><span class="s1">'purpose'</span><span class="p">]</span> <span class="o">==</span> <span class="s1">'heating_dhw'</span><span class="p">,</span> <span class="n">df</span><span class="o">.</span><span class="n">loc</span><span class="p">[:,</span> <span class="s1">'load_share'</span><span class="p">]</span> <span class="o">*</span> <span class="n">df</span><span class="o">.</span><span class="n">loc</span><span class="p">[:,</span> <span class="s1">'heating_system_share'</span><span class="p">]))</span>
     <span class="k">return</span> <span class="n">df</span><span class="o">.</span><span class="n">query</span><span class="p">(</span><span class="s1">'heating_system=="HP Central heating"'</span><span class="p">)</span></div>
 
 

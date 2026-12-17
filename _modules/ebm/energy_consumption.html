@@ -234,7 +234,28 @@
 
 <div class="viewcode-block" id="EnergyConsumption.adjust_heat_pump">
 <a class="viewcode-back" href="../../modules/ebm.energy_consumption.html#ebm.energy_consumption.EnergyConsumption.adjust_heat_pump">[docs]</a>
-    <span class="k">def</span><span class="w"> </span><span class="nf">adjust_heat_pump</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">df</span><span class="p">):</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">adjust_heat_pump</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">df</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Calculate the heating demand covered by heat pumps.</span>
+
+<span class="sd">        For space heating, multiply the adjusted energy requirement by the</span>
+<span class="sd">        base-load coverage for both central and air-to-air heat pumps. For</span>
+<span class="sd">        domestic hot water, assign the full adjusted requirement to central</span>
+<span class="sd">        heat pumps only.</span>
+
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        df : pandas.DataFrame</span>
+<span class="sd">            Energy requirements with a MultiIndex whose third level is</span>
+<span class="sd">            ``purpose`` and sixth level is ``heating_systems``. Must contain</span>
+<span class="sd">            the ``eq_ts`` and ``base_load_coverage`` columns.</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        pandas.DataFrame</span>
+<span class="sd">            The input DataFrame, modified in place. ``RV_HP`` is updated for</span>
+<span class="sd">            applicable rows, and ``hp_source`` identifies the heat pump type</span>
+<span class="sd">            or is ``None`` for other rows.</span>
+<span class="sd">        """</span>
         <span class="n">df</span><span class="p">[</span><span class="n">HP_ENERGY_SOURCE</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
         <span class="n">gass</span> <span class="o">=</span> <span class="p">[</span><span class="s1">'HP Central heating - Gas'</span><span class="p">]</span>
         <span class="n">vannbasert</span> <span class="o">=</span> <span class="p">[</span><span class="n">n</span> <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="n">df</span><span class="o">.</span><span class="n">index</span><span class="o">.</span><span class="n">get_level_values</span><span class="p">(</span><span class="s1">'heating_systems'</span><span class="p">)</span><span class="o">.</span><span class="n">unique</span><span class="p">()</span> <span class="k">if</span>
@@ -243,16 +264,21 @@
                      <span class="n">n</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s1">'HP'</span><span class="p">)</span> <span class="ow">and</span> <span class="n">n</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">vannbasert</span><span class="p">]</span>
 
         <span class="n">gass_slice</span> <span class="o">=</span> <span class="p">(</span><span class="nb">slice</span><span class="p">(</span><span class="kc">None</span><span class="p">),</span> <span class="nb">slice</span><span class="p">(</span><span class="kc">None</span><span class="p">),</span> <span class="nb">slice</span><span class="p">(</span><span class="kc">None</span><span class="p">),</span> <span class="nb">slice</span><span class="p">(</span><span class="kc">None</span><span class="p">),</span> <span class="n">gass</span><span class="p">)</span>
-        <span class="n">vann_slice</span> <span class="o">=</span> <span class="p">(</span><span class="nb">slice</span><span class="p">(</span><span class="kc">None</span><span class="p">),</span> <span class="nb">slice</span><span class="p">(</span><span class="kc">None</span><span class="p">),</span> <span class="p">[</span><span class="s1">'heating_rv'</span><span class="p">,</span> <span class="s1">'heating_dhw'</span><span class="p">],</span> <span class="nb">slice</span><span class="p">(</span><span class="kc">None</span><span class="p">),</span> <span class="nb">slice</span><span class="p">(</span><span class="kc">None</span><span class="p">),</span>
+        <span class="n">vann_slice</span> <span class="o">=</span> <span class="p">(</span><span class="nb">slice</span><span class="p">(</span><span class="kc">None</span><span class="p">),</span> <span class="nb">slice</span><span class="p">(</span><span class="kc">None</span><span class="p">),</span> <span class="s1">'heating_rv'</span><span class="p">,</span> <span class="nb">slice</span><span class="p">(</span><span class="kc">None</span><span class="p">),</span> <span class="nb">slice</span><span class="p">(</span><span class="kc">None</span><span class="p">),</span>
                       <span class="n">vannbasert</span><span class="p">)</span>  <span class="c1"># , 'heating_dhw'</span>
+        <span class="n">vann_slice_dhw</span> <span class="o">=</span> <span class="p">(</span><span class="nb">slice</span><span class="p">(</span><span class="kc">None</span><span class="p">),</span> <span class="nb">slice</span><span class="p">(</span><span class="kc">None</span><span class="p">),</span> <span class="s1">'heating_dhw'</span><span class="p">,</span> <span class="nb">slice</span><span class="p">(</span><span class="kc">None</span><span class="p">),</span> <span class="nb">slice</span><span class="p">(</span><span class="kc">None</span><span class="p">),</span> <span class="n">vannbasert</span><span class="p">)</span>  <span class="c1"># , 'heating_dhw'</span>
+
         <span class="n">el_slice</span> <span class="o">=</span> <span class="p">(</span><span class="nb">slice</span><span class="p">(</span><span class="kc">None</span><span class="p">),</span> <span class="nb">slice</span><span class="p">(</span><span class="kc">None</span><span class="p">),</span> <span class="p">[</span><span class="s1">'heating_rv'</span><span class="p">],</span> <span class="nb">slice</span><span class="p">(</span><span class="kc">None</span><span class="p">),</span> <span class="nb">slice</span><span class="p">(</span><span class="kc">None</span><span class="p">),</span> <span class="n">elektrisk</span><span class="p">)</span>  <span class="c1"># 'heating_dhw'</span>
 
-        <span class="n">df</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">vann_slice</span><span class="p">,</span> <span class="n">HEAT_PUMP</span><span class="p">]</span> <span class="o">=</span> <span class="n">df</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">vann_slice</span><span class="p">,</span> <span class="n">ADJUSTED_REQUIREMENT</span><span class="p">]</span> <span class="o">*</span> <span class="n">df</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">vann_slice</span><span class="p">,</span> <span class="n">GRUNNLAST_ANDEL</span><span class="p">]</span>
+        <span class="n">df</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">vann_slice</span><span class="p">,</span> <span class="n">HEAT_PUMP</span><span class="p">]</span> <span class="o">=</span> <span class="n">df</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">vann_slice</span><span class="p">,</span> <span class="n">ADJUSTED_REQUIREMENT</span><span class="p">]</span>  <span class="o">*</span> <span class="n">df</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">vann_slice</span><span class="p">,</span> <span class="n">GRUNNLAST_ANDEL</span><span class="p">]</span>
+        <span class="n">df</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">vann_slice_dhw</span><span class="p">,</span> <span class="n">HEAT_PUMP</span><span class="p">]</span> <span class="o">=</span> <span class="n">df</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">vann_slice_dhw</span><span class="p">,</span> <span class="n">ADJUSTED_REQUIREMENT</span><span class="p">]</span>
         <span class="n">df</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">vann_slice</span><span class="p">,</span> <span class="n">HP_ENERGY_SOURCE</span><span class="p">]</span> <span class="o">=</span> <span class="s1">'Heat pump central heating'</span>
+        <span class="n">df</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">vann_slice_dhw</span><span class="p">,</span> <span class="n">HP_ENERGY_SOURCE</span><span class="p">]</span> <span class="o">=</span> <span class="s1">'Heat pump central heating'</span>
 
         <span class="n">df</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">el_slice</span><span class="p">,</span> <span class="n">HEAT_PUMP</span><span class="p">]</span> <span class="o">=</span> <span class="n">df</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">el_slice</span><span class="p">,</span> <span class="n">ADJUSTED_REQUIREMENT</span><span class="p">]</span> <span class="o">*</span> <span class="n">df</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">el_slice</span><span class="p">,</span> <span class="n">GRUNNLAST_ANDEL</span><span class="p">]</span>
         <span class="n">df</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">el_slice</span><span class="p">,</span> <span class="n">HP_ENERGY_SOURCE</span><span class="p">]</span> <span class="o">=</span> <span class="s1">'Heat pump air-air'</span>
         <span class="k">return</span> <span class="n">df</span></div>
+
 
 
 <div class="viewcode-block" id="EnergyConsumption.adjust_other">

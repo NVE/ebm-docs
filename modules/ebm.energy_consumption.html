@@ -146,8 +146,31 @@
 
 <dl class="py method">
 <dt class="sig sig-object py" id="ebm.energy_consumption.EnergyConsumption.adjust_heat_pump">
-<span class="sig-name descname"><span class="pre">adjust_heat_pump</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">df</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/ebm/energy_consumption.html#EnergyConsumption.adjust_heat_pump"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#ebm.energy_consumption.EnergyConsumption.adjust_heat_pump" title="Link to this definition"></a></dt>
-<dd></dd></dl>
+<span class="sig-name descname"><span class="pre">adjust_heat_pump</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">df</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">DataFrame</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">DataFrame</span></span></span><a class="reference internal" href="../_modules/ebm/energy_consumption.html#EnergyConsumption.adjust_heat_pump"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#ebm.energy_consumption.EnergyConsumption.adjust_heat_pump" title="Link to this definition"></a></dt>
+<dd><p>Calculate the heating demand covered by heat pumps.</p>
+<p>For space heating, multiply the adjusted energy requirement by the
+base-load coverage for both central and air-to-air heat pumps. For
+domestic hot water, assign the full adjusted requirement to central
+heat pumps only.</p>
+<section id="id2">
+<h2>Parameters<a class="headerlink" href="#id2" title="Link to this heading"></a></h2>
+<dl class="simple">
+<dt>df<span class="classifier">pandas.DataFrame</span></dt><dd><p>Energy requirements with a MultiIndex whose third level is
+<code class="docutils literal notranslate"><span class="pre">purpose</span></code> and sixth level is <code class="docutils literal notranslate"><span class="pre">heating_systems</span></code>. Must contain
+the <code class="docutils literal notranslate"><span class="pre">eq_ts</span></code> and <code class="docutils literal notranslate"><span class="pre">base_load_coverage</span></code> columns.</p>
+</dd>
+</dl>
+</section>
+<section id="id3">
+<h2>Returns<a class="headerlink" href="#id3" title="Link to this heading"></a></h2>
+<dl class="simple">
+<dt>pandas.DataFrame</dt><dd><p>The input DataFrame, modified in place. <code class="docutils literal notranslate"><span class="pre">RV_HP</span></code> is updated for
+applicable rows, and <code class="docutils literal notranslate"><span class="pre">hp_source</span></code> identifies the heat pump type
+or is <code class="docutils literal notranslate"><span class="pre">None</span></code> for other rows.</p>
+</dd>
+</dl>
+</section>
+</dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="ebm.energy_consumption.EnergyConsumption.adjust_other">
@@ -180,8 +203,8 @@ according to <code class="docutils literal notranslate"><span class="pre">factor
 <code class="docutils literal notranslate"><span class="pre">from</span></code> heating system. The function will not allow the total share for
 a heating system to exceed its original share. Heating Systems without a
 matching calibration are kept as is.</p>
-<section id="id2">
-<h2>Parameters<a class="headerlink" href="#id2" title="Link to this heading"></a></h2>
+<section id="id4">
+<h2>Parameters<a class="headerlink" href="#id4" title="Link to this heading"></a></h2>
 <dl class="simple">
 <dt>df<span class="classifier">pandas.DataFrame</span></dt><dd><p>Heating-system shares. Must contain <code class="docutils literal notranslate"><span class="pre">building_category</span></code>,
 <code class="docutils literal notranslate"><span class="pre">building_code</span></code>, <code class="docutils literal notranslate"><span class="pre">year</span></code>, <code class="docutils literal notranslate"><span class="pre">heating_systems</span></code>, and
@@ -195,8 +218,8 @@ receiving and donating heating systems, respectively.</p>
 </dd>
 </dl>
 </section>
-<section id="id3">
-<h2>Returns<a class="headerlink" href="#id3" title="Link to this heading"></a></h2>
+<section id="id5">
+<h2>Returns<a class="headerlink" href="#id5" title="Link to this heading"></a></h2>
 <dl class="simple">
 <dt>pandas.DataFrame</dt><dd><p>The calibrated heating-system shares, including the original share
 and the calculated additions, subtractions, and total change.</p>
